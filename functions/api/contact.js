@@ -23,7 +23,9 @@ export async function onRequestPost(context) {
       );
     }
 
-    if (!env.RESEND_API_KEY || !env.FROM_EMAIL || !env.TO_EMAIL) {
+    // O destinatário institucional não depende de configuração externa.
+    const contactRecipient = "contato@situa.ai";
+    if (!env.RESEND_API_KEY || !env.FROM_EMAIL) {
       return json(
         { ok: false, error: "Variáveis de ambiente não configuradas." },
         500
@@ -82,7 +84,7 @@ ${escapeHtml(mensagem)}
       },
       body: JSON.stringify({
         from: env.FROM_EMAIL,
-        to: [env.TO_EMAIL],
+        to: [contactRecipient],
         subject: `Novo lead no site SITUA — ${nome}`,
         reply_to: email,
         html,
@@ -90,9 +92,9 @@ ${escapeHtml(mensagem)}
     });
 
     if (!resendResponse.ok) {
-      const errorText = await resendResponse.text();
+      console.error("Falha no envio do formulário SITUA. Status:", resendResponse.status);
       return json(
-        { ok: false, error: "Falha ao enviar e-mail.", details: errorText },
+        { ok: false, error: "Falha ao enviar e-mail." },
         502
       );
     }
@@ -103,7 +105,6 @@ ${escapeHtml(mensagem)}
       {
         ok: false,
         error: "Erro interno ao processar o formulário.",
-        details: error instanceof Error ? error.message : String(error),
       },
       500
     );

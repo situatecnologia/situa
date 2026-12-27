@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SITUA — Sistemas Inovadores com Tecnologias Unificadas e Aplicadas</title>
-  <meta name="description" content="SITUA integra atendimento, automação, redes, áudio e vídeo e monitoramento inteligente em uma plataforma de soluções para ambientes, negócios e experiências conectadas." />
+  <meta name="description" content="SITUA integra gestão empresarial e pessoal, atendimento inteligente, automação, redes, áudio e vídeo e segurança em um ecossistema de tecnologia." />
   <meta name="theme-color" content="#0b1020" />
   <meta property="og:title" content="SITUA" />
   <meta property="og:description" content="Tecnologia integrada para ambientes, operações e experiências conectadas." />
@@ -425,6 +425,38 @@
       border: 1px solid rgba(255,255,255,0.08);
     }
 
+    .solution-tool {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      position: relative;
+    }
+
+    .solution-tool strong { display: block; color: var(--text); font-size: 16px; }
+    .solution-tool p { margin: 5px 0 0; font-size: 14px; }
+    .contact-form { display: grid; gap: 14px; max-width: 520px; }
+    .contact-field { display: grid; gap: 6px; color: var(--text); font-size: 14px; }
+    .contact-field input, .contact-field textarea {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #0d1930;
+      color: white;
+      font: inherit;
+      font-size: 16px;
+    }
+    .contact-field textarea { resize: vertical; }
+    .contact-field input:focus-visible, .contact-field textarea:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .contact-form button:disabled { opacity: .65; cursor: wait; }
+    .contact-email { color: #9cd0ff; text-decoration: underline; text-underline-offset: 3px; }
+    #formStatus { font-size: 14px; color: var(--muted); min-height: 1.5em; }
+    #formStatus[data-state="success"] { color: var(--accent); }
+    #formStatus[data-state="error"] { color: #ffb7b7; }
+
     .about-grid,
     .cta-grid {
       display: grid;
@@ -607,6 +639,7 @@
         <a href="#solucoes">Soluções</a>
         <a href="#sobre">Sobre</a>
         <a href="#processo">Processo</a>
+        <a href="#contato">Contato</a>
       </div>
     </div>
   </nav>
@@ -620,11 +653,11 @@
           A tecnologia deixa de ser isolada. <span style="background: linear-gradient(135deg, #ffffff, #9cd0ff 42%, #9cb4ff 74%, #90ffe8); -webkit-background-clip: text; background-clip: text; color: transparent;">Na SITUA, tudo conversa.</span>
         </h1>
         <p>
-          Projetamos soluções que unem atendimento, automação, redes, áudio e vídeo e inteligência de monitoramento em sistemas vivos, bidirecionais e prontos para transformar ambientes em experiências mais eficientes, seguras e memoráveis.
+          Projetamos soluções que unem gestão empresarial e pessoal, atendimento inteligente, automação, redes, áudio e vídeo e segurança em um ecossistema de tecnologia integrado, capaz de transformar negócios, ambientes e experiências.
         </p>
 
         <div class="hero-actions">
-          <a href="mailto:contato@situa.ai" class="btn btn-primary">Solicitar apresentação</a>
+          <a href="#contato" class="btn btn-primary">Solicitar apresentação</a>
           <a href="#solucoes" class="btn btn-ghost">Conhecer verticais</a>
         </div>
 
@@ -661,12 +694,16 @@
       <div class="grid-5">
         <article class="solution-card">
           <div class="icon">◎</div>
-          <h3>SITUA Atend</h3>
-          <p>Gestão de atendimento e relacionamento com foco em fluidez, resposta e acompanhamento de jornadas.</p>
+          <h3>SITUA Gestão</h3>
+          <p>Plataforma multiempresa em desenvolvimento para integrar CRM, orçamentos, gestão financeira, projetos e inteligência gerencial.</p>
           <div class="pill-list">
-            <span class="pill">fluxo</span>
-            <span class="pill">interface</span>
-            <span class="pill">eficiência</span>
+            <span class="pill">CRM</span>
+            <span class="pill">finanças</span>
+            <span class="pill">multiempresa</span>
+          </div>
+          <div class="solution-tool">
+            <strong>SITUA Atende</strong>
+            <p>Ferramenta de atendimento inteligente e relacionamento com clientes, integrada à vertical de gestão.</p>
           </div>
         </article>
 
@@ -788,17 +825,23 @@
     <div class="container">
       <div class="panel">
         <div class="eyebrow">Contato</div>
-        <h3>Fale com a SITUA</h3>
+        <h3>Entre em contato com a SITUA</h3>
         <p style="margin-bottom:20px;color:var(--muted);max-width:600px;">
-          Envie uma mensagem e retornaremos rapidamente para entender seu projeto.
+          Envie uma mensagem para nossa equipe e conte como podemos ajudar. Você também pode escrever diretamente para <a class="contact-email" href="mailto:contato@situa.ai">contato@situa.ai</a>.
         </p>
 
-        <form id="contactForm" style="display:grid;gap:14px;max-width:520px;">
-          <input name="nome" placeholder="Seu nome" required style="padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#0d1930;color:white;" />
-          <input type="email" name="email" placeholder="Seu email" required style="padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#0d1930;color:white;" />
-          <textarea name="mensagem" placeholder="Sua mensagem" required rows="4" style="padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#0d1930;color:white;"></textarea>
+        <form id="contactForm" class="contact-form">
+          <label class="contact-field" for="contactName">Nome
+            <input id="contactName" name="nome" autocomplete="name" maxlength="120" required />
+          </label>
+          <label class="contact-field" for="contactEmail">E-mail
+            <input id="contactEmail" type="email" name="email" autocomplete="email" maxlength="254" required />
+          </label>
+          <label class="contact-field" for="contactMessage">Mensagem
+            <textarea id="contactMessage" name="mensagem" required rows="4" maxlength="4000"></textarea>
+          </label>
           <button class="btn btn-primary" type="submit">Enviar mensagem</button>
-          <span id="formStatus" style="font-size:14px;color:var(--muted);"></span>
+          <span id="formStatus" role="status" aria-live="polite"></span>
         </form>
       </div>
     </div>
@@ -831,6 +874,7 @@
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      status.dataset.state = 'sending';
       status.textContent = 'Enviando...';
       const submitButton = form.querySelector('button');
       if (submitButton) submitButton.disabled = true;
@@ -844,16 +888,17 @@
           body: JSON.stringify(data)
         });
 
-        if (res.ok) {
-          status.textContent = 'Mensagem enviada com sucesso!';
-          form.reset();
-          if (submitButton) submitButton.disabled = false;
-        } else {
-          status.textContent = 'Erro ao enviar. Tente novamente.';
-          if (submitButton) submitButton.disabled = false;
+        const result = await res.json().catch(() => null);
+        if (!res.ok || result?.ok !== true) {
+          throw new Error('Falha ao enviar');
         }
+        status.dataset.state = 'success';
+        status.textContent = 'Mensagem enviada com sucesso! Obrigado pelo contato.';
+        form.reset();
       } catch (err) {
-        status.textContent = 'Erro de conexão.';
+        status.dataset.state = 'error';
+        status.textContent = 'Não foi possível enviar. Tente novamente ou escreva para contato@situa.ai.';
+      } finally {
         if (submitButton) submitButton.disabled = false;
       }
     });
