@@ -2,15 +2,30 @@ export async function onRequestPost(context) {
   try {
     const { request, env } = context;
 
-    const contentType = request.headers.get("content-type") || "";
-    if (!contentType.includes("application/json")) {
+    // Só o site canônico deve originar envios por navegador. A verificação
+    // Turnstile continua obrigatória, inclusive para clientes sem cabeçalho Origin.
+    const origin = request.headers.get("origin");
+    const fetchSite = request.headers.get("sec-fetch-site");
+    if ((origin !== null && origin !== "https://situa.ai") ||
+        fetchSite === "cross-site" || fetchSite === "same-site") {
+      return json({ ok: false, error: "Origem não autorizada." }, 403);
+    }
+
+    const contentType = (request.headers.get("content-type") || "")
+      .split(";", 1)[0].trim().toLowerCase();
+    const encoding = (request.headers.get("content-encoding") || "identity").trim().toLowerCase();
+    if (contentType !== "application/json" || encoding !== "identity") {
       return json(
         { ok: false, error: "Content-Type inválido. Use application/json." },
         415
       );
     }
 
-    const body = await request.json().catch(() => null);
+    const parsed = await readBoundedJson(request);
+    if (!parsed.ok) {
+      return json({ ok: false, error: parsed.status === 413 ? "Mensagem muito grande." : "Dados inválidos." }, parsed.status);
+    }
+    const body = parsed.body;
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return json({ ok: false, error: "Dados inválidos." }, 400);
     }
@@ -66,14 +81,7 @@ export async function onRequestPost(context) {
       );
     }
 
-    const ip =
-      request.headers.get("CF-Connecting-IP") ||
-      request.headers.get("x-forwarded-for") ||
-      "não informado";
-
-    const userAgent = request.headers.get("user-agent") || "não informado";
-    const origin = request.headers.get("origin") || "não informado";
-
+    // Não encaminhar metadados de navegação desnecessários por e-mail.
     const html = `
       <div style="font-family:Arial,Helvetica,sans-serif;line-height:1.6;color:#111827;">
         <h2 style="margin:0 0 16px;">Novo lead recebido no site da SITUA</h2>
@@ -87,18 +95,6 @@ export async function onRequestPost(context) {
             <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;"><strong>Email</strong></td>
             <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;">${escapeHtml(email)}</td>
           </tr>
-          <tr>
-            <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;"><strong>IP</strong></td>
-            <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;">${escapeHtml(ip)}</td>
-          </tr>
-          <tr>
-            <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;"><strong>Origem</strong></td>
-            <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;">${escapeHtml(origin)}</td>
-          </tr>
-          <tr>
-            <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;"><strong>User-Agent</strong></td>
-            <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;">${escapeHtml(userAgent)}</td>
-          </tr>
         </table>
 
         <div style="margin-top:20px;">
@@ -110,20 +106,26 @@ ${escapeHtml(mensagem)}
       </div>
     `;
 
-    const resendResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      },
-      body: JSON.stringify({
-        from: env.FROM_EMAIL,
-        to: [contactRecipient],
-        subject: `Novo lead no site SITUA — ${nome}`,
-        reply_to: email,
-        html,
-      }),
-    });
+    let resendResponse;
+    try {
+      resendResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        },
+        body: JSON.stringify({
+          from: env.FROM_EMAIL,
+          to: [contactRecipient],
+          subject: `Novo lead no site SITUA — ${nome}`,
+          reply_to: email,
+          html,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+    } catch (_) {
+      return json({ ok: false, error: "Serviço de entrega temporariamente indisponível." }, 502);
+    }
 
     if (!resendResponse.ok) {
       console.error("Falha no envio do formulário SITUA. Status:", resendResponse.status);
@@ -163,8 +165,9 @@ function sanitizeText(value, maxLength = 1000) {
 function sanitizeEmail(value) {
   if (typeof value !== "string") return "";
   const email = value.trim().toLowerCase();
+  if (email.length > 254 || /[\u0000-\u001f\u007f]/.test(email)) return "";
   const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  return isValid ? email.slice(0, 254) : "";
+  return isValid ? email : "";
 }
 
 function escapeHtml(str) {
@@ -174,4 +177,39 @@ function escapeHtml(str) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+// Limitar o tamanho real do fluxo, inclusive sem Content-Length.
+// 32 KiB comportam os campos legítimos, suas expansões JSON e o token.
+const MAX_BODY_BYTES = 32 * 1024;
+async function readBoundedJson(request) {
+  const declared = request.headers.get("content-length");
+  if (declared !== null) {
+    if (!/^\d+$/.test(declared)) return { ok: false, status: 400 };
+    if (Number(declared) > MAX_BODY_BYTES) return { ok: false, status: 413 };
+  }
+  if (!request.body) return { ok: false, status: 400 };
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0;
+  let raw = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_BODY_BYTES) {
+        await reader.cancel().catch(() => {});
+        return { ok: false, status: 413 };
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
+    return { ok: true, body: JSON.parse(raw) };
+  } catch (_) {
+    await reader.cancel().catch(() => {});
+    return { ok: false, status: 400 };
+  } finally {
+    reader.releaseLock();
+  }
 }
