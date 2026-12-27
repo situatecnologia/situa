@@ -27,6 +27,6 @@
     ]
   },
   "vars": {
-    "FROM_EMAIL": "SITUA <site@situa.ai>"
+    "FROM_EMAIL": "SITUA <site@envios.situa.ai>"
   }
 }
