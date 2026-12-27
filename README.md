@@ -8,3 +8,7 @@ O projeto utiliza Cloudflare Workers com assets estáticos e função server-sid
 O comando `npx wrangler deploy` executa o build estático antes da implantação. O conteúdo público é gerado em `dist/`.
 
 Configurar o segredo `RESEND_API_KEY` no ambiente de produção do Worker, não no Git. O remetente padrão `site@envios.situa.ai` deve pertencer a domínio verificado no Resend; o endereço de destino é `contato@situa.ai`.
+
+## Proteção contra spam
+
+O formulário utiliza Cloudflare Turnstile no modo gerenciado, com widget limitado ao hostname `situa.ai` e ação `contact`. A chave pública está no HTML; configure `TURNSTILE_SECRET_KEY` como segredo do Worker de produção, nunca no Git. O endpoint valida o token, o hostname e a ação via Siteverify antes de enviar ao Resend. Mantenha o segredo e o widget ativo, pois a API falha de forma segura quando a validação não está disponível.
