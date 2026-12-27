@@ -10,7 +10,10 @@ export async function onRequestPost(context) {
       );
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return json({ ok: false, error: "Dados inválidos." }, 400);
+    }
 
     const nome = sanitizeText(body.nome, 120);
     const email = sanitizeEmail(body.email);
@@ -21,6 +24,37 @@ export async function onRequestPost(context) {
         { ok: false, error: "Nome, email e mensagem são obrigatórios." },
         400
       );
+    }
+
+    // A validação é obrigatória no servidor, inclusive para chamadas diretas à API.
+    const token = body["cf-turnstile-response"];
+    if (typeof token !== "string" || !token.trim() || token.length > 2048) {
+      return json({ ok: false, code: "TURNSTILE_INVALID", error: "Verificação de segurança necessária." }, 403);
+    }
+
+    if (!env.TURNSTILE_SECRET_KEY) {
+      console.error("Turnstile não configurado no ambiente.");
+      return json({ ok: false, code: "TURNSTILE_UNAVAILABLE", error: "Verificação de segurança indisponível." }, 503);
+    }
+
+    let verification;
+    try {
+      const verificationRequest = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          secret: env.TURNSTILE_SECRET_KEY,
+          response: token,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!verificationRequest.ok) throw new Error("Siteverify indisponível");
+      verification = await verificationRequest.json();
+    } catch (_) {
+      return json({ ok: false, code: "TURNSTILE_UNAVAILABLE", error: "Verificação de segurança indisponível." }, 503);
+    }
+    if (verification?.success !== true || verification.hostname !== "situa.ai" || verification.action !== "contact") {
+      return json({ ok: false, code: "TURNSTILE_INVALID", error: "Verificação de segurança inválida ou expirada." }, 403);
     }
 
     // O destinatário institucional não depende de configuração externa.
