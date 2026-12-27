@@ -58,7 +58,7 @@ Aceitação pelo provedor não é confirmação de entrega na caixa. Validar amb
 GitHub main → Workers Builds → Worker e dist/. Domínio primário situa.ai, alias www redirecionado permanentemente, caminho e consulta preservados, TLS gerenciado. DNS e provedores têm configuração externa ao Git. Ver [C4: implantação](c4.md).
 
 ## 8. Conceitos transversais
-Validação server-side, HTTPS, proteção de segredos, acesso restrito a dados de contatos; falha segura na verificação. Revisão e testes a cada mudança relevante. Observabilidade habilitada no Worker; monitoramento contínuo e metas dependem de implantação/validação. Evitar divulgar dados reais em issues e evidências.
+Validação server-side, HTTPS, conteúdo executável restrito por CSP, proteção contra enquadramento, limites de requisição, proteção de segredos e minimização de dados de contatos; falha segura na verificação. Publicação restrita ao domínio institucional. Revisão e testes a cada mudança relevante. Observabilidade habilitada no Worker; monitoramento contínuo e metas dependem de implantação/validação. Evitar divulgar dados reais em issues e evidências.
 
 ## 9. Decisões
 Ver [ADRs](../adr/README.md).
@@ -73,7 +73,7 @@ Ver [ADRs](../adr/README.md).
 Esses critérios não constituem SLA contratual. Metas quantitativas serão aprovadas pelo responsável.
 
 ## 11. Riscos e pendências
-Dependência de provedores externos; estabelecer alertas, responsáveis, gestão de incidentes e mudanças. Definir isolamento multiempresa e segurança de dados para SITUA Gestão antes de dados reais. Acompanhar no ambiente operacional autorizado.
+Dependência de provedores externos; estabelecer alertas, responsáveis, gestão de incidentes e mudanças. Definir isolamento multiempresa, autenticação, autorização server-side, segregação de dados, trilha de auditoria e recuperação verificável para SITUA Gestão antes de dados reais. Acompanhar no ambiente operacional autorizado.
 
 ## 12. Glossário
 Lead: contato comercial; Worker: aplicação server-side; Turnstile: verificação de interação; ADR: registro de decisão; PR: proposta de integração de alteração; ITIL: framework de gestão de produtos e serviços de TI.

@@ -5,6 +5,6 @@ rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 cpSync("index.html", "dist/index.html");
 cpSync("assets", "dist/assets", { recursive: true });
-for (const file of ["robots.txt", "sitemap.xml", "favicon.ico", "404.html"]) {
+for (const file of ["_headers", "robots.txt", "sitemap.xml", "favicon.ico", "404.html"]) {
   if (existsSync(file)) cpSync(file, "dist/" + file);
 }

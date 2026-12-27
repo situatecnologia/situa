@@ -5,7 +5,7 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
-  "workers_dev": true,
+  "workers_dev": false,
   "routes": [
     {
       "pattern": "situa.ai",
@@ -23,10 +23,12 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": [
+      "/api",
       "/api/*"
     ]
   },
   "vars": {
     "FROM_EMAIL": "SITUA <site@envios.situa.ai>"
-  }
+  },
+  "preview_urls": false
 }

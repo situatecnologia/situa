@@ -7,6 +7,7 @@
 | [0003](0003-antispam.md) | Turnstile com verificação no servidor | Aceito (retrospectivo) |
 | [0004](0004-dominio.md) | Domínio principal e alias www | Aceito (retrospectivo) |
 | [0005](0005-padrao.md) | Padrão C4, arc42, ADRs e ITIL | Aceito (diretriz SITUA) |
+| [0006](0006-defesa-em-profundidade.md) | Superfície pública mínima e segurança em camadas | Aceito — implantação sujeita a validação |
 
 Os ADRs retrospectivos documentam o que foi implementado; alternativas listadas são opções retrospectivas, não evidência de avaliação formal original.
 

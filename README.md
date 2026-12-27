@@ -16,3 +16,7 @@ O formulário utiliza Cloudflare Turnstile no modo gerenciado, com widget limita
 ## Documentação e governança
 
 Consulte [docs/README.md](docs/README.md) para arquitetura C4 + arc42, ADRs e governança operacional baseada em ITIL.
+
+## Segurança e testes
+
+O domínio de produção é exclusivo; o endpoint de contato limita tipo, origem, método e tamanho de entrada antes de integrações externas. Headers de segurança são aplicados a assets e API. Para testar sem enviar e-mail real: `node --test tests/contact.test.mjs`. O site deve ser validado em HTTPS após implantação; detalhes operacionais permanecem restritos.
